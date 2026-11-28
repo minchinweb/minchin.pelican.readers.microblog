@@ -3,19 +3,20 @@ Supporting invoke tasks.
 """
 
 import datetime
-import sys
 from pathlib import Path
+import sys
 
 from minchin.pelican.readers.microblog import __version__
 from minchin.pelican.readers.microblog.constants import LOG_PREFIX
 
-
 try:
     from invoke import task
 
-    from minchin.text import title, subtitle, query_yes_no, ANSWERS
+    from minchin.text import ANSWERS, query_yes_no, subtitle, title
 except ImportError:
-    raise ImportError(f"{LOG_PREFIX} Install `invoke` and `minchin.text` to use interactive post creation.")
+    raise ImportError(
+        f"{LOG_PREFIX} Install `invoke` and `minchin.text` to use interactive post creation."
+    )
 
 
 @task
@@ -38,7 +39,9 @@ def new_upost(ctx):
     try:
         from pelicanconf import MICROBLOG_FOLDER
     except ImportError:
-        from minchin.pelican.readers.microblog.constants import DEFAULT_MICROBLOG_FOLDER as MICROBLOG_FOLDER
+        from minchin.pelican.readers.microblog.constants import (
+            DEFAULT_MICROBLOG_FOLDER as MICROBLOG_FOLDER,
+        )
 
     try:
         from pelicanconf import AUTHOR
@@ -50,7 +53,6 @@ def new_upost(ctx):
         from pelicanconf import TZ
     except ImportError:
         TZ = "UTC"
-
 
     title(f"Micropost Reader, v{__version__}")
     subtitle("Interactive micropost creator")
@@ -75,7 +77,9 @@ def new_upost(ctx):
 
     create_file = ANSWERS.YES
     if my_file.exists():
-        create_file = query_yes_no(f'File "{my_file}" already exists. Overwrite?', default = "yes")
+        create_file = query_yes_no(
+            f'File "{my_file}" already exists. Overwrite?', default="yes"
+        )
 
     if not create_file:
         print("Not creating file. Exiting...")
@@ -94,6 +98,3 @@ def new_upost(ctx):
     my_file.write_text("/n".join[write_body])
 
     print("[GOOD] micropost written!")
-
-
-

@@ -60,3 +60,6 @@ HIDE_SIDEBAR = True
 
 # ARTICLE_ORDER_BY = 'reversed-date'  # should be default value
 # ARTICLE_ORDER_BY = 'date'
+
+# DEFAULT_DATE = "fs"
+# DEFAULT_DATE = "2026-01-01"
