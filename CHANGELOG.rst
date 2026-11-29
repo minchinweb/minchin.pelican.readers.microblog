@@ -5,7 +5,10 @@ Changelog
 
 .. this is in "release" (for Sphinx) format
 
-- :bug:`14` respect ``DEFAULT_DATE`` and ``PATH_METADATA`` Pelican settings
+- :feature:`3` CLI for micropost creation
+- :bug:`14 major` supply ``source_path`` to other plugins
+- :bug:`14 major` respect ``DEFAULT_DATE`` and ``PATH_METADATA`` Pelican
+  settings
 - :support:`14` warn (but still error out) when a micropost doesn't have a
   date.
 

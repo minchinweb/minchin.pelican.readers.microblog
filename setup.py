@@ -52,6 +52,9 @@ INSTALL_REQUIRES = [
     "markupsafe",
     "jinja2",
     "markdown",
+    # for CLI post creation
+    "invoke",
+    "minchin.text >= 6.0.0",
 ]
 
 EXTRA_REQUIRES = {

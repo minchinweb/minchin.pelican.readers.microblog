@@ -1,6 +1,6 @@
 import logging
 
-from .constants import LOG_PREFIX, __url__, __version__
+from .constants import DEFAULT_MICROBLOG_FOLDER, LOG_PREFIX, __url__, __version__
 
 logger = logging.getLogger(__name__)
 
@@ -12,7 +12,7 @@ def check_settings(pelican):
     logger.debug("%s massaging settings, setting defaults." % LOG_PREFIX)
 
     if not "MICROBLOG_FOLDER" in pelican.settings.keys():
-        pelican.settings["MICROBLOG_FOLDER"] = "micro"
+        pelican.settings["MICROBLOG_FOLDER"] = DEFAULT_MICROBLOG_FOLDER
         logger.debug(
             '%s MICROBLOG_FOLDER set to "%s"'
             % (LOG_PREFIX, pelican.settings["MICROBLOG_FOLDER"])

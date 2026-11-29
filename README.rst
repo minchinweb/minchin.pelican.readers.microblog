@@ -85,8 +85,25 @@ your (Pelican) site.
 
 For now, it does not pull tags out of the body of your post.
 
-Background Notes (on Micro Blogging)
-------------------------------------
+
+Use the CLI to Create Microposts
+--------------------------------
+
+The works via ``invoke``, which should have been installed when you installed
+the plugin. To use it, create a ``tasks.py`` file in your site's root folder:
+
+.. code-block:: py
+
+   # tasks.py
+
+   from minchin.pelican.readers.microblog.tasks import new_upost
+
+And then from the command line, run ``invoke new-upost`` and it will ask you a
+new questions to create your micropost.
+
+
+Background Notes (on Microblogging)
+-----------------------------------
 
 Microblogging is here considered to be blog posts, but very short in length.
 
@@ -173,6 +190,11 @@ AUTHOR
    Default author for micro blog posts. Can be overwritten by the metadata at
    the top of individual posts. (Regular Pelican setting; you don't have to
    supply an author.)
+DEFAULT_DATE
+   Same as the Pelican setting; provides a date for posts without one defined
+   inline. Set to ``"fs"`` to use the file's modified datetime (noting that git
+   reclone will change that) or a string that can be turned into a datetime
+   (e.g. "2026-01-01").
 MICROBLOG_APPEND_HASHTAGS = True
    Tags gets appended at the end of the micro blog post as hashtags.
    *#taggedyou*  Tags have the CSS class ``.microblog-post-tag`` applied, if
@@ -201,6 +223,8 @@ MICROBLOG_URL = ARTICLE_URL
    What URL to post the micro blog posts to. Defaults to using the same URL
    structure as you are using for articles (aka "regular" posts). c.f.
    ``MICROBLOG_SAVE_AS``.
+PATH_METADATA
+   Same as the Pelican setting.
 
 Integration with Themes
 -----------------------
@@ -241,9 +265,6 @@ issues I'm using to track their progress):
 - `Issue 2
   <https://github.com/MinchinWeb/minchin.pelican.readers.microblog/issues/2>`_
   -- process ReST microblog posts
-- `Issue 3
-  <https://github.com/MinchinWeb/minchin.pelican.readers.microblog/issues/3>`_
-  -- CLI command to create microposts
 - `Issue 4
   <https://github.com/MinchinWeb/minchin.pelican.readers.microblog/issues/4>`_
   -- add link previews

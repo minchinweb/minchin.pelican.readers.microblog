@@ -11,3 +11,4 @@ __license__ = "MIT License"
 LOG_PREFIX = "[Microblog]"
 
 DEFAULT_MICROBLOG_CATEGORY = "µ"
+DEFAULT_MICROBLOG_FOLDER = "micro"
