@@ -1,0 +1,23 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Pelican build (test site)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pelican",
+            "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "cwd": "${workspaceFolder}/test",
+            "args": [
+                "${workspaceFolder}/test/content",
+                "-s",
+                "${workspaceFolder}/test/pelicanconf.py"
+            ],
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}"
+            }
+        }
+    ]
+}

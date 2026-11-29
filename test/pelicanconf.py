@@ -61,5 +61,10 @@ HIDE_SIDEBAR = True
 # ARTICLE_ORDER_BY = 'reversed-date'  # should be default value
 # ARTICLE_ORDER_BY = 'date'
 
-# DEFAULT_DATE = "fs"
+# for Issue 14 testing
+DEFAULT_DATE = "fs"
 # DEFAULT_DATE = "2026-01-01"
+
+PATH_METADATA = r'(?P<path_no_ext>.*)\..*'  # regex to grab file name without ext
+ARTICLE_URL = 'blog/{path_no_ext}.html'
+ARTICLE_SAVE_AS = 'blog/{path_no_ext}.html'

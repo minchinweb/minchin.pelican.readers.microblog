@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import datetime
 import logging
 import os
 from typing import TYPE_CHECKING
@@ -13,8 +12,13 @@ from jinja2.utils import url_quote
 from markupsafe import Markup
 
 from pelican.contents import Article
-from pelican.readers import MarkdownReader  # BaseReader
-from pelican.utils import get_date, order_content
+from pelican.readers import (  # BaseReader
+    MarkdownReader,
+    default_metadata,
+    parse_path_metadata,
+    path_metadata,
+)
+from pelican.utils import order_content
 
 from .constants import DEFAULT_MICROBLOG_CATEGORY, LOG_PREFIX
 
@@ -26,7 +30,7 @@ logger = logging.getLogger(__name__)
 _micropost_count = 0
 
 
-def addMicroArticles(self: ArticlesGenerator) -> None:
+def AddMicroArticles(self: ArticlesGenerator) -> None:
     global _micropost_count
 
     settings = self.settings
@@ -34,8 +38,8 @@ def addMicroArticles(self: ArticlesGenerator) -> None:
     # Author, category, and tags are objects, not strings, so they need to
     # be handled using myBaseReader's process_metadata() function.
     # myBaseReader = BaseReader(settings)
-    myMarkdownReader = MarkdownReader(settings)
-    myBaseReader = myMarkdownReader
+    MyMarkdownReader = MarkdownReader(settings)
+    MyBaseReader = MyMarkdownReader
 
     file_extensions = [
         "txt",
@@ -44,76 +48,74 @@ def addMicroArticles(self: ArticlesGenerator) -> None:
     for post_filename in self.get_files(
         paths=settings["MICROBLOG_FOLDER"], extensions=file_extensions
     ):
-        post_full_filename = settings["PATH"] + os.sep + post_filename
-        relative_filename = post_full_filename.removeprefix(settings["PATH"])
+        post_full_filename = settings["PATH"] + os.sep + post_filename  # aka "path"
+        relative_filename = post_full_filename.removeprefix(settings["PATH"])  # aka "source_path"
 
-        content, metadata = myMarkdownReader.read(source_path=post_full_filename)
+        content, reader_metadata = MyMarkdownReader.read(source_path=post_full_filename)
+        # same precedence as pelican.readers.Readers.read_file(): DEFAULT_DATE
+        # and friends first, then path metadata, then the file's own metadata
+        metadata = default_metadata(settings=settings, process=MyBaseReader.process_metadata)
+        metadata.update(
+            path_metadata(
+                full_path=post_full_filename, source_path=relative_filename, settings=settings
+            )
+        )
+        metadata.update(
+            parse_path_metadata(
+                source_path=relative_filename,
+                settings=settings,
+                process=MyBaseReader.process_metadata,
+            )
+        )
+        metadata.update(reader_metadata)
+
+        if "date" not in metadata:
+            raise KeyError(
+                '%s micropost "%s" has no date. Set the `date:` metadata '
+                "key or the `DEFAULT_DATE` Pelican setting."
+                % (LOG_PREFIX, relative_filename)
+            )
+
         # count length on content before adding tag and image links
         linkless_content = content
 
-        new_article_metadata = metadata.copy()
+        # new_article_metadata = metadata.copy()
 
-        new_article_metadata = {
-            "category": myBaseReader.process_metadata(
+        metadata.update({
+            "category": MyBaseReader.process_metadata(
                 "category",
                 settings.get("MICROBLOG_CATEGORY", DEFAULT_MICROBLOG_CATEGORY),
             ),
             # "tags": myBaseReader.process_metadata("tags", "tagA, tagB"),
-            "micro": myBaseReader.process_metadata("micro", True),
-        }
+            "micro": MyBaseReader.process_metadata("micro", True),
+        })
 
         try:
-            new_article_metadata["author"] = myBaseReader.process_metadata(
+            metadata.update({"author": MyBaseReader.process_metadata(
                 "author", settings["AUTHOR"]
-            )
+            )})
         except KeyError:
             # if author isn't set by either the general settings or the
             # micropost metadata, we don't need to force one
             pass
 
-        try:
-            new_article_metadata["date"] = metadata["date"]
-        except KeyError:
-            try:
-                # modified, from pelican.readers.path_metadata() (line 765)
-                if settings["DEFAULT_DATE"] == "fs":
-                    new_article_metadata["date"] = datetime.datetime.fromtimestamp(
-                        os.stat(post_full_filename).st_mtime
-                    )
-                    new_article_metadata["modified"] = new_article_metadata["date"]
-                else:
-                    # modified, from pelican.readers.default_metadata() (line 755)
-                    if isinstance(settings["DEFAULT_DATE"], str):
-                        new_article_metadata["date"] = get_date(
-                            settings["DEFAULT_DATE"]
-                        )
-                    else:
-                        new_article_metadata["date"] = datetime.datetime(
-                            *settings["DEFAULT_DATE"]
-                        )
-            except KeyError as e:
-                raise KeyError(
-                    '%s micropost "%s" has no date. Set the `date:` metadata '
-                    "key or the `DEFAULT_DATE` Pelican setting."
-                    % (LOG_PREFIX, relative_filename)
-                ) from e
 
         # need to set date before slug
-        new_article_metadata["slug"] = settings["MICROBLOG_SLUG"].format(
-            **new_article_metadata
+        metadata["slug"] = settings["MICROBLOG_SLUG"].format(
+            **metadata
         )
-        new_article_metadata["title"] = myBaseReader.process_metadata(
-            "title", new_article_metadata["slug"]
+        metadata["title"] = MyBaseReader.process_metadata(
+            "title", metadata["slug"]
         )
-        new_article_metadata["save_as"] = myBaseReader.process_metadata(
-            "save_as", settings["MICROBLOG_SAVE_AS"].format(**new_article_metadata)
+        metadata["save_as"] = MyBaseReader.process_metadata(
+            "save_as", settings["MICROBLOG_SAVE_AS"].format(**metadata)
         )
-        new_article_metadata["url"] = myBaseReader.process_metadata(
-            "url", settings["MICROBLOG_URL"].format(**new_article_metadata)
+        metadata["url"] = MyBaseReader.process_metadata(
+            "url", settings["MICROBLOG_URL"].format(**metadata)
         )
 
         if "image" in metadata:
-            new_article_metadata["image"] = myBaseReader.process_metadata(
+            metadata["image"] = MyBaseReader.process_metadata(
                 "image", metadata["image"]
             )
 
@@ -130,7 +132,6 @@ def addMicroArticles(self: ArticlesGenerator) -> None:
 
         if "tags" in metadata:
             # new_article_metadata["tags"] = myBaseReader.process_metadata("tags", metadata["tags"])
-            new_article_metadata["tags"] = metadata["tags"]
 
             if settings.get("MICROBLOG_APPEND_HASHTAGS", True):
                 # metadata["tags"] is already a list of `pelican.urlwrappers.Tag`
@@ -153,18 +154,18 @@ def addMicroArticles(self: ArticlesGenerator) -> None:
                 post_len,
                 settings["MICROBLOG_MAX_LENGTH"],
             )
-        new_article_metadata["char_len"] = post_len
+        metadata["char_len"] = post_len
 
         # print(post_len)
 
         # NOTE:
         # new_article_metadata is set by pelicanconf.py
         # metadata is set from the microblog post and is given higher precedence below.
-        new_article_metadata.update(metadata)
+        #new_article_metadata.update(metadata)
 
         new_article = Article(
             content,
-            new_article_metadata,
+            metadata,
             settings=self.settings,
             context=self.context,
         )
@@ -176,6 +177,8 @@ def addMicroArticles(self: ArticlesGenerator) -> None:
         # these should be run by the generator, rather than here
         self.add_source_path(new_article)
         self.add_static_links(new_article)
+
+        # print(metadata)
 
         self.articles.insert(0, new_article)
         _micropost_count += 1

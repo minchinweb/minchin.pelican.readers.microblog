@@ -5,6 +5,10 @@ Changelog
 
 .. this is in "release" (for Sphinx) format
 
+- :bug:`14` respect ``DEFAULT_DATE`` and ``PATH_METADATA`` Pelican settings
+- :support:`14` warn (but still error out) when a micropost doesn't have a
+  date.
+
 - :release:`1.3.1 <2026-07-24>`
 - :bug:`9` Allow linking from and to microposts.
 
