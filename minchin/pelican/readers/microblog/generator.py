@@ -49,15 +49,21 @@ def AddMicroArticles(self: ArticlesGenerator) -> None:
         paths=settings["MICROBLOG_FOLDER"], extensions=file_extensions
     ):
         post_full_filename = settings["PATH"] + os.sep + post_filename  # aka "path"
-        relative_filename = post_full_filename.removeprefix(settings["PATH"])  # aka "source_path"
+        relative_filename = post_full_filename.removeprefix(
+            settings["PATH"]
+        )  # aka "source_path"
 
         content, reader_metadata = MyMarkdownReader.read(source_path=post_full_filename)
         # same precedence as pelican.readers.Readers.read_file(): DEFAULT_DATE
         # and friends first, then path metadata, then the file's own metadata
-        metadata = default_metadata(settings=settings, process=MyBaseReader.process_metadata)
+        metadata = default_metadata(
+            settings=settings, process=MyBaseReader.process_metadata
+        )
         metadata.update(
             path_metadata(
-                full_path=post_full_filename, source_path=relative_filename, settings=settings
+                full_path=post_full_filename,
+                source_path=relative_filename,
+                settings=settings,
             )
         )
         metadata.update(
@@ -81,32 +87,29 @@ def AddMicroArticles(self: ArticlesGenerator) -> None:
 
         # new_article_metadata = metadata.copy()
 
-        metadata.update({
-            "category": MyBaseReader.process_metadata(
-                "category",
-                settings.get("MICROBLOG_CATEGORY", DEFAULT_MICROBLOG_CATEGORY),
-            ),
-            # "tags": myBaseReader.process_metadata("tags", "tagA, tagB"),
-            "micro": MyBaseReader.process_metadata("micro", True),
-        })
+        metadata.update(
+            {
+                "category": MyBaseReader.process_metadata(
+                    "category",
+                    settings.get("MICROBLOG_CATEGORY", DEFAULT_MICROBLOG_CATEGORY),
+                ),
+                # "tags": myBaseReader.process_metadata("tags", "tagA, tagB"),
+                "micro": MyBaseReader.process_metadata("micro", True),
+            }
+        )
 
         try:
-            metadata.update({"author": MyBaseReader.process_metadata(
-                "author", settings["AUTHOR"]
-            )})
+            metadata.update(
+                {"author": MyBaseReader.process_metadata("author", settings["AUTHOR"])}
+            )
         except KeyError:
             # if author isn't set by either the general settings or the
             # micropost metadata, we don't need to force one
             pass
 
-
         # need to set date before slug
-        metadata["slug"] = settings["MICROBLOG_SLUG"].format(
-            **metadata
-        )
-        metadata["title"] = MyBaseReader.process_metadata(
-            "title", metadata["slug"]
-        )
+        metadata["slug"] = settings["MICROBLOG_SLUG"].format(**metadata)
+        metadata["title"] = MyBaseReader.process_metadata("title", metadata["slug"])
         metadata["save_as"] = MyBaseReader.process_metadata(
             "save_as", settings["MICROBLOG_SAVE_AS"].format(**metadata)
         )
@@ -156,23 +159,22 @@ def AddMicroArticles(self: ArticlesGenerator) -> None:
             )
         metadata["char_len"] = post_len
 
+        metadata["source_path"] = post_filename
+
         # print(post_len)
 
         # NOTE:
         # new_article_metadata is set by pelicanconf.py
         # metadata is set from the microblog post and is given higher precedence below.
-        #new_article_metadata.update(metadata)
+        # new_article_metadata.update(metadata)
 
         new_article = Article(
             content,
             metadata,
             settings=self.settings,
             context=self.context,
+            source_path=post_filename,
         )
-
-        # `source_path` is needed as an attribute, rather than part of the
-        # metadata
-        new_article.source_path = metadata["source_path"] = post_filename
 
         # these should be run by the generator, rather than here
         self.add_source_path(new_article)
