@@ -16,5 +16,6 @@ releaser:
             - wheel
             - semantic-version
             - markdown
+            - invoke
         pypi:
             - pelican

@@ -5,6 +5,7 @@ Changelog
 
 .. this is in "release" (for Sphinx) format
 
+- :release:`1.4.0 <2026-11-28>`
 - :feature:`3` CLI for micropost creation
 - :bug:`14 major` supply ``source_path`` to other plugins
 - :bug:`14 major` respect ``DEFAULT_DATE`` and ``PATH_METADATA`` Pelican
